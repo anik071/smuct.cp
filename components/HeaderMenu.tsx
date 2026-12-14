@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Avatar } from './Avatar';
 
 export type NavLink = { href: string; label: string };
@@ -98,8 +99,9 @@ export function HeaderMenu({ links, account }: { links: NavLink[]; account: Acco
         {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
       </button>
 
-      {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-50 bg-surface overflow-y-auto lg:hidden">
+      {/* Rendered into <body>: the header's backdrop blur would otherwise trap this fixed panel inside the 64px header. */}
+      {open && createPortal(
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-50 bg-surface overflow-y-auto border-t border-line lg:hidden">
           <nav aria-label="Mobile" className="wrap py-6 flex flex-col gap-1">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="font-display text-2xl font-semibold py-3 border-b border-line">
@@ -126,7 +128,8 @@ export function HeaderMenu({ links, account }: { links: NavLink[]; account: Acco
               )}
             </div>
           </nav>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
